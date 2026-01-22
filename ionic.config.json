@@ -1,0 +1,7 @@
+{
+  "name": "gadgetpro",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
