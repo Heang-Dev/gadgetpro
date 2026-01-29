@@ -13,6 +13,7 @@ import {
 } from 'ionicons/icons';
 import { CartItem } from '../interfaces/models';
 import { CartService } from '../services/cart.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
     selector: 'app-cart',
@@ -31,7 +32,10 @@ export class CartPage implements OnInit {
     discountMessage: string = '';
     discountSuccess: boolean = false;
 
-    constructor(private cartService: CartService) {
+    constructor(
+        private cartService: CartService,
+        private authService: AuthService
+    ) {
         addIcons({ trashOutline, bagOutline, removeOutline, addOutline, ticketOutline, chevronForwardOutline, chevronBackOutline });
     }
 
@@ -82,6 +86,10 @@ export class CartPage implements OnInit {
                 this.discountCode = '';
             }
         }
+    }
+
+    get isLoggedIn(): boolean {
+        return this.authService.isLoggedIn();
     }
 
     clearCart(): void {

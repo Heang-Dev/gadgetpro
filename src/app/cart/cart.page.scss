@@ -329,5 +329,9 @@ ion-content {
         ion-icon {
             font-size: 20px;
         }
+
+        &.sign-in {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
     }
 }

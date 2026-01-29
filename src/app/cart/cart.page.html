@@ -97,8 +97,12 @@
     <span class="label">Total</span>
     <span class="amount">${{ total | number:'1.2-2' }}</span>
   </div>
-  <button class="checkout-btn" routerLink="/checkout">
+  <button class="checkout-btn" *ngIf="isLoggedIn" routerLink="/checkout">
     Checkout
+    <ion-icon name="chevron-forward-outline"></ion-icon>
+  </button>
+  <button class="checkout-btn sign-in" *ngIf="!isLoggedIn" routerLink="/login">
+    Sign In to Checkout
     <ion-icon name="chevron-forward-outline"></ion-icon>
   </button>
 </div>

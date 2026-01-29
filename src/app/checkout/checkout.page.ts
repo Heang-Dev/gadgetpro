@@ -66,6 +66,12 @@ export class CheckoutPage implements OnInit {
     }
 
     ngOnInit(): void {
+        // Redirect to login if not authenticated
+        if (!this.authService.isLoggedIn()) {
+            this.router.navigate(['/login']);
+            return;
+        }
+
         const user = this.authService.getUser();
         if (user) {
             this.address.fullName = `${user.firstName} ${user.lastName}`;
@@ -79,8 +85,6 @@ export class CheckoutPage implements OnInit {
                 // No saved addresses, show manual form
                 this.useManualAddress = true;
             }
-        } else {
-            this.useManualAddress = true;
         }
     }
 
