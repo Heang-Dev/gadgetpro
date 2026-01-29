@@ -32,6 +32,23 @@ ion-content {
     .row {
         display: flex;
         gap: 12px;
+
+        .input-group {
+            min-width: 0;
+            overflow: hidden;
+            padding: 0 10px;
+
+            ion-icon {
+                font-size: 18px;
+                margin-right: 6px;
+                flex-shrink: 0;
+            }
+
+            input {
+                min-width: 0;
+                font-size: 14px;
+            }
+        }
     }
 
     .input-group {
