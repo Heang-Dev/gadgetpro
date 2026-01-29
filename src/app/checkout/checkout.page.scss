@@ -133,6 +133,149 @@ ion-content {
     }
 }
 
+/* Saved Addresses */
+.saved-addresses {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.saved-addr-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &.selected {
+        border-color: #3b82f6;
+        background: #eff6ff;
+    }
+
+    .addr-radio {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #cbd5e1;
+        border-radius: 50%;
+        position: relative;
+        flex-shrink: 0;
+        margin-top: 2px;
+
+        &.checked {
+            border-color: #3b82f6;
+
+            &::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 12px;
+                height: 12px;
+                background: #3b82f6;
+                border-radius: 50%;
+            }
+        }
+    }
+
+    .addr-details {
+        flex: 1;
+
+        .addr-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .addr-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .addr-default {
+            font-size: 11px;
+            font-weight: 600;
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        p {
+            font-size: 13px;
+            color: #475569;
+            margin: 0 0 2px;
+            line-height: 1.4;
+        }
+
+        .addr-name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .addr-phone {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .manual-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+    }
+
+    &.manual-toggle {
+        align-items: center;
+
+        .addr-details {
+            display: flex;
+            align-items: center;
+        }
+    }
+}
+
+.manage-addr-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    color: #3b82f6;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    ion-icon {
+        font-size: 18px;
+    }
+}
+
+.no-saved-hint {
+    margin-bottom: 16px;
+
+    p {
+        font-size: 14px;
+        color: #64748b;
+        margin: 0;
+    }
+}
+
+.manual-form {
+    margin-top: 8px;
+}
+
 /* Form Styles */
 .form-group {
     margin-bottom: 16px;

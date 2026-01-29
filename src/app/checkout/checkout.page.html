@@ -51,35 +51,79 @@
         <div class="step-content" *ngIf="currentStep === 1">
             <h2>Shipping Address</h2>
 
-            <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" [(ngModel)]="address.fullName" placeholder="John Doe" />
-            </div>
-
-            <div class="form-group">
-                <label>Phone Number</label>
-                <input type="tel" [(ngModel)]="address.phone" placeholder="+1 234 567 8900" />
-            </div>
-
-            <div class="form-group">
-                <label>Street Address</label>
-                <input type="text" [(ngModel)]="address.street" placeholder="123 Main Street" />
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>City</label>
-                    <input type="text" [(ngModel)]="address.city" placeholder="New York" />
+            <!-- Saved Addresses List -->
+            <div class="saved-addresses" *ngIf="savedAddresses.length > 0">
+                <div class="saved-addr-card"
+                     *ngFor="let addr of savedAddresses"
+                     [class.selected]="selectedAddressId === addr.id && !useManualAddress"
+                     (click)="selectSavedAddress(addr.id)">
+                    <div class="addr-radio" [class.checked]="selectedAddressId === addr.id && !useManualAddress"></div>
+                    <div class="addr-details">
+                        <div class="addr-header">
+                            <span class="addr-label">{{ addr.label }}</span>
+                            <span class="addr-default" *ngIf="addr.isDefault">Default</span>
+                        </div>
+                        <p class="addr-name">{{ addr.fullName }}</p>
+                        <p>{{ addr.street }}</p>
+                        <p>{{ addr.city }}, {{ addr.state }} {{ addr.zipCode }}</p>
+                        <p class="addr-phone">{{ addr.phone }}</p>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>ZIP Code</label>
-                    <input type="text" [(ngModel)]="address.zipCode" placeholder="10001" />
+
+                <!-- Manual entry toggle -->
+                <div class="saved-addr-card manual-toggle"
+                     [class.selected]="useManualAddress"
+                     (click)="toggleManualAddress()">
+                    <div class="addr-radio" [class.checked]="useManualAddress"></div>
+                    <div class="addr-details">
+                        <span class="manual-label">Use a different address</span>
+                    </div>
                 </div>
+
+                <!-- Link to manage addresses -->
+                <button class="manage-addr-btn" (click)="goToAddresses()">
+                    <ion-icon name="add-outline"></ion-icon>
+                    Manage Addresses
+                </button>
             </div>
 
-            <div class="form-group">
-                <label>State</label>
-                <input type="text" [(ngModel)]="address.state" placeholder="NY" />
+            <!-- No saved addresses hint -->
+            <div class="no-saved-hint" *ngIf="savedAddresses.length === 0">
+                <p>No saved addresses found. Enter your shipping details below.</p>
+            </div>
+
+            <!-- Manual Address Form -->
+            <div class="manual-form" *ngIf="useManualAddress">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" [(ngModel)]="address.fullName" placeholder="John Doe" />
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" [(ngModel)]="address.phone" placeholder="+1 234 567 8900" />
+                </div>
+
+                <div class="form-group">
+                    <label>Street Address</label>
+                    <input type="text" [(ngModel)]="address.street" placeholder="123 Main Street" />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" [(ngModel)]="address.city" placeholder="New York" />
+                    </div>
+                    <div class="form-group">
+                        <label>ZIP Code</label>
+                        <input type="text" [(ngModel)]="address.zipCode" placeholder="10001" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>State</label>
+                    <input type="text" [(ngModel)]="address.state" placeholder="NY" />
+                </div>
             </div>
         </div>
 
@@ -125,7 +169,13 @@
 
             <div class="review-section">
                 <h4>Shipping Address</h4>
-                <div class="review-card">
+                <div class="review-card" *ngIf="!useManualAddress && selectedAddress">
+                    <p><strong>{{ selectedAddress.fullName }}</strong></p>
+                    <p>{{ selectedAddress.street }}</p>
+                    <p>{{ selectedAddress.city }}, {{ selectedAddress.state }} {{ selectedAddress.zipCode }}</p>
+                    <p>{{ selectedAddress.phone }}</p>
+                </div>
+                <div class="review-card" *ngIf="useManualAddress">
                     <p><strong>{{ address.fullName }}</strong></p>
                     <p>{{ address.street }}</p>
                     <p>{{ address.city }}, {{ address.state }} {{ address.zipCode }}</p>

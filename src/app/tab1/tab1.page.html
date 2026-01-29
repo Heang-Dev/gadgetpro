@@ -1,9 +1,12 @@
 <ion-header class="ion-no-border" mode="ios">
   <ion-toolbar class="main-toolbar" mode="ios">
     <ion-buttons slot="start">
-      <ion-avatar class="user-avatar">
-        <img src="https://i.pravatar.cc/150?img=11" alt="User" />
+      <ion-avatar class="user-avatar" *ngIf="user" [routerLink]="['/tabs/profile']">
+        <img [src]="user.avatar || 'https://i.pravatar.cc/150?img=11'" alt="User" />
       </ion-avatar>
+      <ion-button *ngIf="!user" [routerLink]="['/login']" fill="clear" class="guest-avatar-btn">
+        <ion-icon name="person-outline"></ion-icon>
+      </ion-button>
     </ion-buttons>
 
     <ion-title>GadgetPro</ion-title>

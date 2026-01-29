@@ -13,12 +13,13 @@ import { addIcons } from 'ionicons';
 import {
   searchOutline, laptopOutline, desktopOutline, headsetOutline, bagAdd, star,
   phonePortraitOutline, cartOutline, heartOutline, heart, tabletPortraitOutline,
-  cameraOutline, chevronForwardOutline, gridOutline
+  cameraOutline, chevronForwardOutline, gridOutline, personOutline
 } from 'ionicons/icons';
-import { Product, Category } from '../interfaces/models';
+import { Product, Category, User } from '../interfaces/models';
 import { ProductService } from '../services/product.service';
 import { CartService } from '../services/cart.service';
 import { WishlistService } from '../services/wishlist.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-tab1',
@@ -36,6 +37,7 @@ import { WishlistService } from '../services/wishlist.service';
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class Tab1Page implements OnInit {
+  user: User | null = null;
   categories: Category[] = [];
   popularProducts: Product[] = [];
   bestSellingProducts: Product[] = [];
@@ -71,12 +73,13 @@ export class Tab1Page implements OnInit {
     private productService: ProductService,
     private cartService: CartService,
     private wishlistService: WishlistService,
+    private authService: AuthService,
     private router: Router
   ) {
     addIcons({
       searchOutline, laptopOutline, desktopOutline, headsetOutline, bagAdd, star,
       phonePortraitOutline, cartOutline, heartOutline, heart, tabletPortraitOutline,
-      cameraOutline, chevronForwardOutline, gridOutline
+      cameraOutline, chevronForwardOutline, gridOutline, personOutline
     });
 
     // Setup debounced search for autocomplete
@@ -90,6 +93,11 @@ export class Tab1Page implements OnInit {
   ngOnInit(): void {
     this.loadCategories();
     this.loadProducts();
+
+    // Subscribe to auth state
+    this.authService.user$.subscribe(user => {
+      this.user = user;
+    });
 
     // Subscribe to cart changes
     this.cartService.cart$.subscribe(() => {

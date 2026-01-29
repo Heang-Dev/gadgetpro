@@ -10,7 +10,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
     chevronBackOutline, locationOutline, cardOutline, checkmarkCircle,
-    cashOutline, walletOutline
+    cashOutline, walletOutline, addOutline, checkmarkCircleOutline
 } from 'ionicons/icons';
 import { CartService } from '../services/cart.service';
 import { AuthService } from '../services/auth.service';
@@ -31,7 +31,12 @@ import { Order, Address } from '../interfaces/models';
 export class CheckoutPage implements OnInit {
     currentStep: number = 1;
 
-    // Address Form
+    // Saved addresses
+    savedAddresses: Address[] = [];
+    selectedAddressId: string = '';
+    useManualAddress: boolean = false;
+
+    // Address Form (manual)
     address = {
         fullName: '',
         phone: '',
@@ -54,18 +59,49 @@ export class CheckoutPage implements OnInit {
         private authService: AuthService,
         private router: Router
     ) {
-        addIcons({ chevronBackOutline, locationOutline, cardOutline, checkmarkCircle, cashOutline, walletOutline });
+        addIcons({
+            chevronBackOutline, locationOutline, cardOutline, checkmarkCircle,
+            cashOutline, walletOutline, addOutline, checkmarkCircleOutline
+        });
     }
 
     ngOnInit(): void {
         const user = this.authService.getUser();
         if (user) {
             this.address.fullName = `${user.firstName} ${user.lastName}`;
-            if (user.addresses.length > 0) {
-                const defaultAddr = user.addresses.find(a => a.isDefault) || user.addresses[0];
-                this.address = { ...defaultAddr };
+            this.savedAddresses = user.addresses || [];
+
+            if (this.savedAddresses.length > 0) {
+                // Pre-select the default address
+                const defaultAddr = this.savedAddresses.find(a => a.isDefault) || this.savedAddresses[0];
+                this.selectedAddressId = defaultAddr.id;
+            } else {
+                // No saved addresses, show manual form
+                this.useManualAddress = true;
             }
+        } else {
+            this.useManualAddress = true;
         }
+    }
+
+    selectSavedAddress(addressId: string): void {
+        this.selectedAddressId = addressId;
+        this.useManualAddress = false;
+    }
+
+    toggleManualAddress(): void {
+        this.useManualAddress = !this.useManualAddress;
+        if (this.useManualAddress) {
+            this.selectedAddressId = '';
+        }
+    }
+
+    goToAddresses(): void {
+        this.router.navigate(['/addresses']);
+    }
+
+    get selectedAddress(): Address | null {
+        return this.savedAddresses.find(a => a.id === this.selectedAddressId) || null;
     }
 
     get cartItems() {
@@ -101,9 +137,24 @@ export class CheckoutPage implements OnInit {
     }
 
     isAddressValid(): boolean {
+        if (!this.useManualAddress) {
+            return !!this.selectedAddressId;
+        }
         return !!(this.address.fullName && this.address.phone &&
             this.address.street && this.address.city &&
             this.address.zipCode);
+    }
+
+    private getShippingAddress(): Address {
+        if (!this.useManualAddress && this.selectedAddress) {
+            return { ...this.selectedAddress };
+        }
+        return {
+            id: 'addr_' + Date.now(),
+            label: 'Shipping',
+            isDefault: false,
+            ...this.address
+        };
     }
 
     placeOrder(): void {
@@ -117,12 +168,7 @@ export class CheckoutPage implements OnInit {
             discount: this.discount,
             total: this.total,
             status: 'pending',
-            shippingAddress: {
-                id: 'addr_' + Date.now(),
-                label: 'Shipping',
-                isDefault: false,
-                ...this.address
-            },
+            shippingAddress: this.getShippingAddress(),
             paymentMethod: this.paymentMethod,
             createdAt: new Date(),
             updatedAt: new Date()
