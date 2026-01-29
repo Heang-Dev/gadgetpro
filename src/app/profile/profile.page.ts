@@ -58,15 +58,16 @@ export class ProfilePage implements OnInit {
   orders: Order[] = [];
   darkMode: boolean = false;
 
-  menuItems = [
+  // Items that require authentication
+  authMenuItems = [
     { icon: 'bag-outline', label: 'My Orders', route: '/orders' },
-    { icon: 'heart-outline', label: 'Wishlist', route: '/tabs/favorite' },
     { icon: 'location-outline', label: 'Addresses', route: '/addresses' },
-    {
-      icon: 'notifications-outline',
-      label: 'Notifications',
-      route: '/tabs/notifications',
-    },
+    { icon: 'notifications-outline', label: 'Notifications', route: '/tabs/notifications' },
+  ];
+
+  // Items accessible to everyone
+  publicMenuItems = [
+    { icon: 'heart-outline', label: 'Wishlist', route: '/tabs/favorite' },
     { icon: 'help-circle-outline', label: 'Help & Support', route: '/support' },
   ];
 

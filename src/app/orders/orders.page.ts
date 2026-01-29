@@ -38,6 +38,12 @@ export class OrdersPage implements OnInit {
     }
 
     ngOnInit(): void {
+        // Redirect to login if not authenticated
+        if (!this.authService.isLoggedIn()) {
+            this.router.navigate(['/login']);
+            return;
+        }
+
         this.authService.orders$.subscribe(orders => {
             this.orders = [...orders].reverse();
         });

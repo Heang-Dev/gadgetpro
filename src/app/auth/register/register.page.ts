@@ -57,7 +57,7 @@ export class RegisterPage {
             this.isLoading = false;
 
             if (result.success) {
-                this.router.navigate(['/tabs/home']);
+                this.router.navigate(['/tabs/profile']);
             } else {
                 this.errorMessage = result.message;
             }

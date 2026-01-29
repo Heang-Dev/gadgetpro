@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
     IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonIcon,
     IonBackButton, IonButton
@@ -40,7 +41,10 @@ export class AddressesPage implements OnInit {
         isDefault: false
     };
 
-    constructor(private authService: AuthService) {
+    constructor(
+        private authService: AuthService,
+        private router: Router
+    ) {
         addIcons({
             chevronBackOutline, locationOutline, addOutline, trashOutline,
             checkmarkCircleOutline, createOutline
@@ -50,6 +54,10 @@ export class AddressesPage implements OnInit {
     ngOnInit(): void {
         this.authService.user$.subscribe(user => {
             this.user = user;
+            // Redirect to login if not authenticated
+            if (!user) {
+                this.router.navigate(['/login']);
+            }
         });
     }
 

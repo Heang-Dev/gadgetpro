@@ -44,11 +44,32 @@ ion-content {
 }
 
 .guest-card {
+  .guest-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    ion-icon {
+      font-size: 30px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+  }
+
   ion-button {
     --background: white;
     --color: #3b82f6;
     font-weight: 600;
   }
+}
+
+.mt-12 {
+  margin-top: 12px;
 }
 
 /* Stats Row */

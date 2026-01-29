@@ -6,10 +6,11 @@ import { User, Address, Order } from '../interfaces/models';
     providedIn: 'root'
 })
 export class AuthService {
-    private readonly USER_KEY = 'gadgetpro_user';
+    private readonly SESSION_KEY = 'gadgetpro_user';
+    private readonly USERS_KEY = 'gadgetpro_users';
     private readonly ORDERS_KEY = 'gadgetpro_orders';
 
-    private userSubject = new BehaviorSubject<User | null>(this.loadUser());
+    private userSubject = new BehaviorSubject<User | null>(this.loadSession());
     public user$ = this.userSubject.asObservable();
 
     private ordersSubject = new BehaviorSubject<Order[]>(this.loadOrders());
@@ -26,26 +27,28 @@ export class AuthService {
     }
 
     login(email: string, password: string): { success: boolean; message: string } {
-        // Mock login - in real app, this would call an API
-        if (email && password.length >= 6) {
-            const user: User = {
-                id: 'user_' + Date.now(),
-                email: email,
-                firstName: email.split('@')[0],
-                lastName: '',
-                addresses: [],
-                createdAt: new Date()
-            };
-            this.saveUser(user);
-            this.userSubject.next(user);
+        if (!email || !password || password.length < 6) {
+            return { success: false, message: 'Invalid email or password (min 6 characters)' };
+        }
+
+        // Check if user exists in registry (previously registered)
+        const existingUser = this.findUserByEmail(email);
+        if (existingUser) {
+            this.setSession(existingUser);
             return { success: true, message: 'Login successful!' };
         }
-        return { success: false, message: 'Invalid credentials' };
+
+        return { success: false, message: 'Account not found. Please register first.' };
     }
 
     register(email: string, password: string, firstName: string, lastName: string): { success: boolean; message: string } {
         if (!email || !password || password.length < 6) {
             return { success: false, message: 'Password must be at least 6 characters' };
+        }
+
+        // Check if email already registered
+        if (this.findUserByEmail(email)) {
+            return { success: false, message: 'An account with this email already exists' };
         }
 
         const user: User = {
@@ -57,13 +60,18 @@ export class AuthService {
             createdAt: new Date()
         };
 
-        this.saveUser(user);
-        this.userSubject.next(user);
+        this.saveUserToRegistry(user);
+        this.setSession(user);
         return { success: true, message: 'Registration successful!' };
     }
 
     logout(): void {
-        localStorage.removeItem(this.USER_KEY);
+        // Save current user data to registry before clearing session
+        const user = this.getUser();
+        if (user) {
+            this.saveUserToRegistry(user);
+        }
+        localStorage.removeItem(this.SESSION_KEY);
         this.userSubject.next(null);
     }
 
@@ -71,8 +79,8 @@ export class AuthService {
         const user = this.getUser();
         if (user) {
             const updatedUser = { ...user, ...updates };
-            this.saveUser(updatedUser);
-            this.userSubject.next(updatedUser);
+            this.setSession(updatedUser);
+            this.saveUserToRegistry(updatedUser);
         }
     }
 
@@ -117,12 +125,13 @@ export class AuthService {
         this.saveOrders(orders);
     }
 
-    private loadUser(): User | null {
+    // --- Session management ---
+
+    private loadSession(): User | null {
         try {
-            const stored = localStorage.getItem(this.USER_KEY);
+            const stored = localStorage.getItem(this.SESSION_KEY);
             if (!stored) return null;
             const user = JSON.parse(stored);
-            // Ensure addresses array always exists (handles data from before addresses feature)
             if (!user.addresses) {
                 user.addresses = [];
             }
@@ -132,13 +141,46 @@ export class AuthService {
         }
     }
 
-    private saveUser(user: User): void {
+    private setSession(user: User): void {
         try {
-            localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+            localStorage.setItem(this.SESSION_KEY, JSON.stringify(user));
+            this.userSubject.next(user);
         } catch (e) {
-            console.error('Failed to save user:', e);
+            console.error('Failed to save session:', e);
         }
     }
+
+    // --- User registry (persists across login/logout) ---
+
+    private loadUsersRegistry(): Record<string, User> {
+        try {
+            const stored = localStorage.getItem(this.USERS_KEY);
+            return stored ? JSON.parse(stored) : {};
+        } catch {
+            return {};
+        }
+    }
+
+    private saveUsersRegistry(registry: Record<string, User>): void {
+        try {
+            localStorage.setItem(this.USERS_KEY, JSON.stringify(registry));
+        } catch (e) {
+            console.error('Failed to save users registry:', e);
+        }
+    }
+
+    private findUserByEmail(email: string): User | null {
+        const registry = this.loadUsersRegistry();
+        return registry[email.toLowerCase()] || null;
+    }
+
+    private saveUserToRegistry(user: User): void {
+        const registry = this.loadUsersRegistry();
+        registry[user.email.toLowerCase()] = user;
+        this.saveUsersRegistry(registry);
+    }
+
+    // --- Orders ---
 
     private loadOrders(): Order[] {
         try {

@@ -75,6 +75,10 @@ export class SupportPage {
     }
 
     toggleFaq(index: number): void {
-        this.faqItems[index].open = !this.faqItems[index].open;
+        const isOpen = this.faqItems[index].open;
+        // Close all items first
+        this.faqItems.forEach(item => item.open = false);
+        // Toggle the clicked item (only opens if it was closed)
+        this.faqItems[index].open = !isOpen;
     }
 }
