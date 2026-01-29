@@ -79,6 +79,10 @@ export class AuthService {
     addAddress(address: Omit<Address, 'id'>): void {
         const user = this.getUser();
         if (user) {
+            if (!user.addresses) {
+                user.addresses = [];
+            }
+
             const newAddress: Address = {
                 ...address,
                 id: 'addr_' + Date.now()
@@ -90,16 +94,16 @@ export class AuthService {
                 newAddress.isDefault = true;
             }
 
-            user.addresses.push(newAddress);
-            this.updateProfile({ addresses: user.addresses });
+            const updatedAddresses = [...user.addresses, newAddress];
+            this.updateProfile({ addresses: updatedAddresses });
         }
     }
 
     removeAddress(addressId: string): void {
         const user = this.getUser();
-        if (user) {
-            user.addresses = user.addresses.filter(a => a.id !== addressId);
-            this.updateProfile({ addresses: user.addresses });
+        if (user && user.addresses) {
+            const updatedAddresses = user.addresses.filter(a => a.id !== addressId);
+            this.updateProfile({ addresses: updatedAddresses });
         }
     }
 
@@ -116,7 +120,13 @@ export class AuthService {
     private loadUser(): User | null {
         try {
             const stored = localStorage.getItem(this.USER_KEY);
-            return stored ? JSON.parse(stored) : null;
+            if (!stored) return null;
+            const user = JSON.parse(stored);
+            // Ensure addresses array always exists (handles data from before addresses feature)
+            if (!user.addresses) {
+                user.addresses = [];
+            }
+            return user;
         } catch {
             return null;
         }
