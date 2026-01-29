@@ -1,0 +1,45 @@
+<ion-header class="ion-no-border">
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/tabs/home" text="" icon="chevron-back-outline"></ion-back-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+    <div class="login-container">
+
+        <div class="header">
+            <h1>Welcome Back</h1>
+            <p>Sign in to continue shopping</p>
+        </div>
+
+        <div class="form">
+            <div class="input-group">
+                <ion-icon name="mail-outline"></ion-icon>
+                <input type="email" [(ngModel)]="email" placeholder="Email address" />
+            </div>
+
+            <div class="input-group">
+                <ion-icon name="lock-closed-outline"></ion-icon>
+                <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" placeholder="Password" />
+                <button class="toggle-password" (click)="togglePassword()">
+                    <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                </button>
+            </div>
+
+            <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+            <a class="forgot-link">Forgot Password?</a>
+
+            <button class="login-btn" [disabled]="!isValid() || isLoading" (click)="login()">
+                {{ isLoading ? 'Signing in...' : 'Sign In' }}
+            </button>
+        </div>
+
+        <div class="footer">
+            <p>Don't have an account? <a routerLink="/register">Sign Up</a></p>
+        </div>
+
+    </div>
+</ion-content>

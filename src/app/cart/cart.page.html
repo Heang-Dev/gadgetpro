@@ -1,0 +1,104 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="cart-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home" text="" icon="chevron-back-outline"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Shopping Cart</ion-title>
+    <ion-buttons slot="end" *ngIf="cartItems.length > 0">
+      <ion-button (click)="clearCart()" color="danger">
+        <ion-icon name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Empty Cart State -->
+  <div class="empty-state" *ngIf="cartItems.length === 0">
+    <ion-icon name="bag-outline"></ion-icon>
+    <h2>Your cart is empty</h2>
+    <p>Looks like you haven't added any items yet</p>
+    <ion-button routerLink="/tabs/home" expand="block" shape="round">
+      Start Shopping
+    </ion-button>
+  </div>
+
+  <!-- Cart Items -->
+  <div class="cart-items" *ngIf="cartItems.length > 0">
+    <div class="cart-item" *ngFor="let item of cartItems">
+      <div class="item-image">
+        <img [src]="item.product.image" [alt]="item.product.name" />
+      </div>
+      <div class="item-details">
+        <span class="brand">{{ item.product.brand }}</span>
+        <h4 class="name">{{ item.product.name }}</h4>
+        <span class="color" *ngIf="item.selectedColor">{{ item.selectedColor }}</span>
+        <span class="price">${{ item.product.price | number:'1.2-2' }}</span>
+      </div>
+      <div class="item-actions">
+        <button class="delete-btn" (click)="removeItem(item)">
+          <ion-icon name="trash-outline"></ion-icon>
+        </button>
+        <div class="quantity-control">
+          <button (click)="decrementQuantity(item)" [disabled]="item.quantity <= 1">
+            <ion-icon name="remove-outline"></ion-icon>
+          </button>
+          <span class="qty">{{ item.quantity }}</span>
+          <button (click)="incrementQuantity(item)">
+            <ion-icon name="add-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discount Code -->
+  <div class="discount-section" *ngIf="cartItems.length > 0">
+    <div class="discount-input">
+      <ion-icon name="ticket-outline"></ion-icon>
+      <input type="text" [(ngModel)]="discountCode" placeholder="Enter discount code" />
+      <button (click)="applyDiscount()" [disabled]="!discountCode.trim()">Apply</button>
+    </div>
+    <p class="discount-message" [class.success]="discountSuccess" *ngIf="discountMessage">
+      {{ discountMessage }}
+    </p>
+    <p class="hint">Try: SAVE10, SAVE20, or GADGET15</p>
+  </div>
+
+  <!-- Order Summary -->
+  <div class="order-summary" *ngIf="cartItems.length > 0">
+    <h3>Order Summary</h3>
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <span>${{ subtotal | number:'1.2-2' }}</span>
+    </div>
+    <div class="summary-row">
+      <span>Shipping</span>
+      <span>{{ shipping === 0 ? 'FREE' : '$' + (shipping | number:'1.2-2') }}</span>
+    </div>
+    <div class="summary-row discount" *ngIf="discount > 0">
+      <span>Discount ({{ appliedDiscount.percent }}%)</span>
+      <span>-${{ discount | number:'1.2-2' }}</span>
+    </div>
+    <div class="summary-row total">
+      <span>Total</span>
+      <span>${{ total | number:'1.2-2' }}</span>
+    </div>
+  </div>
+
+  <div class="spacer-bottom"></div>
+
+</ion-content>
+
+<!-- Checkout Button -->
+<div class="checkout-bar" *ngIf="cartItems.length > 0">
+  <div class="total-display">
+    <span class="label">Total</span>
+    <span class="amount">${{ total | number:'1.2-2' }}</span>
+  </div>
+  <button class="checkout-btn" routerLink="/checkout">
+    Checkout
+    <ion-icon name="chevron-forward-outline"></ion-icon>
+  </button>
+</div>

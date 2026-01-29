@@ -1,17 +1,200 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 1
-    </ion-title>
+<ion-header class="ion-no-border" mode="ios">
+  <ion-toolbar class="main-toolbar" mode="ios">
+    <ion-buttons slot="start">
+      <ion-avatar class="user-avatar">
+        <img src="https://i.pravatar.cc/150?img=11" alt="User" />
+      </ion-avatar>
+    </ion-buttons>
+
+    <ion-title>GadgetPro</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button [routerLink]="['/tabs/cart']" fill="clear" color="dark" class="cart-btn">
+        <div class="icon-wrapper">
+          <ion-icon name="cart-outline"></ion-icon>
+          <ion-badge *ngIf="cartItemCount > 0" color="danger">{{ cartItemCount }}</ion-badge>
+        </div>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
-    </ion-toolbar>
-  </ion-header>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+  <!-- Search Bar with Autocomplete -->
+  <div class="search-container position-relative">
+    <ion-searchbar placeholder="Search products..." [(ngModel)]="searchQuery" (ionInput)="onSearch($event)"
+      (ionBlur)="closeSuggestions()" mode="ios" class="custom-searchbar">
+    </ion-searchbar>
+
+    <!-- Autocomplete Dropdown -->
+    <div class="autocomplete-dropdown" *ngIf="showSuggestions">
+      <div class="loading-state" *ngIf="isLoadingSuggestions">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Searching...</span>
+      </div>
+
+      <ng-container *ngIf="!isLoadingSuggestions">
+        <ion-list class="suggestions-list" *ngIf="suggestions.length > 0">
+          <ion-item button *ngFor="let product of suggestions" [routerLink]="['/product', product.id]"
+            (mousedown)="selectSuggestion(product)" lines="full">
+            <ion-thumbnail slot="start">
+              <img [src]="product.image" />
+            </ion-thumbnail>
+            <ion-label>
+              <h3>{{ product.name }}</h3>
+              <p>{{ product.brand }} • {{ product.category }}</p>
+              <div class="suggestion-price">${{ product.price | number:'1.2-2' }}</div>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+
+        <div class="no-results" *ngIf="suggestions.length === 0">
+          <p>No products found for "{{ searchQuery }}"</p>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Banner Section Slider -->
+  <div class="vertical-slider">
+    <swiper-container autoplay-delay="3000" autoplay-disable-on-interaction="false" direction="vertical"
+      pagination="true" loop="true" style="height: 100%;">
+
+      <swiper-slide class="slide-1">
+        <div class="vertical-slide">
+          <div class="banner-text">
+            <span class="label">New Arrival</span>
+            <h2>Collection of 2024</h2>
+            <p>Up to 30% Off</p>
+          </div>
+          <div class="banner-image">
+            <img src="https://images.unsplash.com/photo-1629131726692-1accd0c53ce0?w=400" alt="Laptops" />
+          </div>
+        </div>
+      </swiper-slide>
+
+      <swiper-slide class="slide-2">
+        <div class="vertical-slide">
+          <div class="banner-text">
+            <span class="label">Hot Offer</span>
+            <h2>Professional Gadgets</h2>
+            <p>Special Weekend Sale</p>
+          </div>
+          <div class="banner-image">
+            <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400" alt="Devices" />
+          </div>
+        </div>
+      </swiper-slide>
+
+      <swiper-slide class="slide-3">
+        <div class="vertical-slide">
+          <div class="banner-text">
+            <span class="label">Exclusive</span>
+            <h2>Modern Workspace</h2>
+            <p>Upgrade Your Setup</p>
+          </div>
+          <div class="banner-image">
+            <img src="https://images.unsplash.com/photo-1547082299-de196ea013d6?w=400" alt="Work" />
+          </div>
+        </div>
+      </swiper-slide>
+    </swiper-container>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="categories-section">
+    <div class="section-header">
+      <h3>Categories</h3>
+    </div>
+    <div class="categories-scroll hide-scrollbar">
+      <div class="category-pill" *ngFor="let cat of categories" [class.active]="selectedCategory === cat.name"
+        (click)="selectCategory(cat.name)">
+        <ion-icon [name]="cat.icon"></ion-icon>
+        <span>{{ cat.name }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Product Section -->
+  <div class="products-section">
+    <div class="section-header">
+      <h3>Popular Products</h3>
+      <span class="see-all" [routerLink]="['/tabs/products']">See All</span>
+    </div>
+    <div class="horizontal-scroll hide-scrollbar">
+      <div class="product-card-bg" *ngFor="let p of popularProducts" [routerLink]="['/product', p.id]">
+        <button class="favorite-btn" (click)="toggleFavorite(p); $event.stopPropagation()">
+          <ion-icon [name]="isFavorite(p.id) ? 'heart' : 'heart-outline'"
+            [color]="isFavorite(p.id) ? 'danger' : 'medium'"></ion-icon>
+        </button>
+        <div class="product-image-container">
+          <img [src]="p.image" [alt]="p.name" />
+        </div>
+        <div class="card-details">
+          <p class="brand">{{ p.brand }}</p>
+          <h4 class="name">{{ p.name }}</h4>
+          <div class="rating">
+            <ion-icon name="star" color="warning"></ion-icon>
+            <span>{{ p.rating }}</span>
+          </div>
+          <div class="price-action">
+            <span class="price">${{ p.price | number:'1.2-2' }}</span>
+            <div class="add-btn" (click)="addToCart(p); $event.stopPropagation()">
+              <ion-icon name="bag-add"></ion-icon>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="p.discount" class="discount-badge">
+          {{ p.discount }}% OFF
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Best Selling Section -->
+  <div class="products-section">
+    <div class="section-header">
+      <h3 class="flex-align">
+        {{ selectedCategory === 'All' ? 'Best Selling' : selectedCategory }}
+        <span class="count">{{ bestSellingProducts.length }} items</span>
+      </h3>
+    </div>
+
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        <ion-col size="6" *ngFor="let p of bestSellingProducts">
+          <div class="product-card-vertical" [routerLink]="['/product', p.id]">
+            <button class="favorite-btn small" (click)="toggleFavorite(p); $event.stopPropagation()">
+              <ion-icon [name]="isFavorite(p.id) ? 'heart' : 'heart-outline'"
+                [color]="isFavorite(p.id) ? 'danger' : 'medium'"></ion-icon>
+            </button>
+            <div class="product-image-container vertical">
+              <img [src]="p.image" [alt]="p.name" />
+            </div>
+            <div class="card-details">
+              <p class="brand">{{ p.brand }}</p>
+              <h4 class="name">{{ p.name }}</h4>
+              <div class="rating-stars">
+                <ion-icon name="star" color="warning"></ion-icon>
+                <span>{{ p.rating }} ({{ p.reviewCount }})</span>
+              </div>
+              <div class="price-action vertical-action">
+                <div class="prices">
+                  <span class="price">${{ p.price | number:'1.2-2' }}</span>
+                  <span *ngIf="p.originalPrice" class="original-price">${{ p.originalPrice | number:'1.2-2' }}</span>
+                </div>
+                <div class="order-btn" (click)="addToCart(p); $event.stopPropagation()">
+                  <ion-icon name="bag-add"></ion-icon>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <div class="spacer-bottom"></div>
+
 </ion-content>

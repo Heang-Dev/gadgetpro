@@ -1,0 +1,91 @@
+<ion-header class="ion-no-border" mode="ios">
+    <ion-toolbar mode="ios">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/tabs/home" text=""></ion-back-button>
+        </ion-buttons>
+        <ion-title>All Products</ion-title>
+        <ion-buttons slot="end">
+            <ion-button (click)="toggleSort()">
+                <ion-icon name="swap-vertical-outline"></ion-icon>
+            </ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+
+    <ion-toolbar mode="ios" class="search-toolbar">
+        <ion-searchbar placeholder="Search products..." (ionInput)="onSearch($event)" mode="ios"
+            class="custom-searchbar">
+        </ion-searchbar>
+    </ion-toolbar>
+
+    <div class="categories-container hide-scrollbar">
+        <div class="cat-chip" *ngFor="let cat of categories" [class.active]="selectedCategory === cat.name"
+            (click)="selectCategory(cat.name)">
+            {{ cat.name }}
+        </div>
+    </div>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+    <div class="products-container">
+        <div class="results-header">
+            <span>{{ filteredProducts.length }} products found</span>
+            <div class="view-options">
+                <ion-icon name="filter-outline"></ion-icon>
+            </div>
+        </div>
+
+        <ion-grid class="ion-no-padding">
+            <ion-row>
+                <ion-col size="6" *ngFor="let p of filteredProducts">
+                    <div class="product-card" [routerLink]="['/product', p.id]">
+                        <button class="favorite-btn" (click)="toggleFavorite(p); $event.stopPropagation()">
+                            <ion-icon [name]="isFavorite(p.id) ? 'heart' : 'heart-outline'"
+                                [color]="isFavorite(p.id) ? 'danger' : 'medium'">
+                            </ion-icon>
+                        </button>
+
+                        <div class="product-image">
+                            <img [src]="p.image" [alt]="p.name" />
+                            <div *ngIf="p.discount" class="discount-label">
+                                {{ p.discount }}% OFF
+                            </div>
+                        </div>
+
+                        <div class="card-content">
+                            <span class="brand">{{ p.brand }}</span>
+                            <h4 class="name">{{ p.name }}</h4>
+
+                            <div class="rating-row">
+                                <ion-icon name="star" color="warning"></ion-icon>
+                                <span>{{ p.rating }} ({{ p.reviewCount }})</span>
+                            </div>
+
+                            <div class="price-action">
+                                <div class="price-group">
+                                    <span class="price">${{ p.price | number:'1.2-2' }}</span>
+                                    <span *ngIf="p.originalPrice" class="original-price">${{ p.originalPrice |
+                                        number:'1.2-2' }}</span>
+                                </div>
+                                <div class="add-btn" (click)="addToCart(p); $event.stopPropagation()">
+                                    <ion-icon name="bag-add"></ion-icon>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ion-col>
+            </ion-row>
+        </ion-grid>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="filteredProducts.length === 0">
+            <img src="https://illustrations.popsy.co/gray/searching-for-answers.svg" alt="No results" />
+            <h2>No products found</h2>
+            <p>Try adjusting your search or category filters</p>
+            <ion-button fill="clear" (click)="selectedCategory = 'All'; searchQuery = ''; applyFilters()">
+                Clear all filters
+            </ion-button>
+        </div>
+    </div>
+
+    <div class="spacer-bottom"></div>
+</ion-content>

@@ -1,0 +1,86 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- User Info Card -->
+  <div class="user-card" *ngIf="user">
+    <ion-avatar>
+      <img
+        [src]="user.avatar || 'https://i.pravatar.cc/150?img=11'"
+        alt="Avatar"
+      />
+    </ion-avatar>
+    <div class="user-info">
+      <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+      <p>{{ user.email }}</p>
+    </div>
+    <ion-button fill="clear" size="small">
+      <ion-icon name="settings-outline"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- Guest State -->
+  <div class="guest-card" *ngIf="!user">
+    <ion-avatar>
+      <img src="https://i.pravatar.cc/150?img=11" alt="Guest" />
+    </ion-avatar>
+    <div class="guest-info">
+      <h2>Welcome, Guest!</h2>
+      <p>Sign in for personalized experience</p>
+    </div>
+    <ion-button routerLink="/login" shape="round" size="small">
+      Sign In
+    </ion-button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" *ngIf="user">
+    <div class="stat">
+      <span class="value">{{ orders.length }}</span>
+      <span class="label">Orders</span>
+    </div>
+    <div class="divider"></div>
+    <div class="stat">
+      <span class="value">{{ user.addresses?.length || 0 }}</span>
+      <span class="label">Addresses</span>
+    </div>
+    <div class="divider"></div>
+    <div class="stat">
+      <span class="value">0</span>
+      <span class="label">Coupons</span>
+    </div>
+  </div>
+
+  <!-- Menu List -->
+  <div class="menu-section">
+    <div
+      class="menu-item"
+      *ngFor="let item of menuItems"
+      [routerLink]="item.route"
+    >
+      <ion-icon [name]="item.icon"></ion-icon>
+      <span class="label">{{ item.label }}</span>
+      <ion-icon name="chevron-forward-outline" class="arrow"></ion-icon>
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <div class="menu-item" (click)="toggleDarkMode()">
+      <ion-icon name="moon-outline"></ion-icon>
+      <span class="label">Dark Mode</span>
+      <div class="toggle" [class.active]="darkMode"></div>
+    </div>
+  </div>
+
+  <!-- Logout Button -->
+  <div class="logout-section" *ngIf="user">
+    <button class="logout-btn" (click)="logout()">
+      <ion-icon name="log-out-outline"></ion-icon>
+      <span>Log Out</span>
+    </button>
+  </div>
+
+  <div class="spacer-bottom"></div>
+</ion-content>

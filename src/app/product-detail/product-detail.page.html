@@ -1,0 +1,110 @@
+<ion-header class="ion-no-border">
+    <ion-toolbar class="detail-toolbar">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/tabs/home" text="" icon="chevron-back-outline"></ion-back-button>
+        </ion-buttons>
+        <ion-buttons slot="end">
+            <ion-button (click)="toggleFavorite()">
+                <ion-icon [name]="isFavorite() ? 'heart' : 'heart-outline'"
+                    [color]="isFavorite() ? 'danger' : 'medium'"></ion-icon>
+            </ion-button>
+            <ion-button routerLink="/tabs/cart">
+                <div class="cart-icon-wrapper">
+                    <ion-icon name="cart-outline"></ion-icon>
+                    <ion-badge *ngIf="cartItemCount > 0" color="danger">{{ cartItemCount }}</ion-badge>
+                </div>
+            </ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" *ngIf="product">
+
+    <!-- Image Gallery -->
+    <div class="image-section">
+        <div class="main-image">
+            <img [src]="selectedImage" [alt]="product.name" />
+            <div *ngIf="product.discount" class="discount-tag">-{{ product.discount }}%</div>
+        </div>
+        <div class="thumbnail-row" *ngIf="product.images && product.images.length > 1">
+            <div *ngFor="let img of product.images" class="thumbnail" [class.active]="img === selectedImage"
+                (click)="selectImage(img)">
+                <img [src]="img" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="product-info">
+        <div class="header-row">
+            <div class="brand-name">
+                <span class="brand">{{ product.brand }}</span>
+                <h1 class="name">{{ product.name }}</h1>
+            </div>
+            <div class="stock-badge" [class.out-of-stock]="!product.inStock">
+                {{ product.inStock ? 'In Stock' : 'Out of Stock' }}
+            </div>
+        </div>
+
+        <div class="rating-row">
+            <div class="stars">
+                <ion-icon name="star" color="warning" *ngFor="let s of getStars(product.rating)"></ion-icon>
+            </div>
+            <span class="rating-text">{{ product.rating }} ({{ product.reviewCount }} reviews)</span>
+        </div>
+
+        <div class="price-row">
+            <span class="current-price">${{ product.price | number:'1.2-2' }}</span>
+            <span *ngIf="product.originalPrice" class="original-price">${{ product.originalPrice | number:'1.2-2'
+                }}</span>
+        </div>
+
+        <!-- Color Selection -->
+        <div class="color-section" *ngIf="product.colors && product.colors.length > 0">
+            <h3>Color</h3>
+            <div class="color-chips">
+                <ion-chip *ngFor="let color of product.colors" [class.selected]="color === selectedColor"
+                    (click)="selectColor(color)">
+                    <ion-label>{{ color }}</ion-label>
+                </ion-chip>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="description-section">
+            <h3>Description</h3>
+            <p>{{ product.description }}</p>
+        </div>
+
+        <!-- Specifications -->
+        <div class="specs-section" *ngIf="product.specifications">
+            <h3>Specifications</h3>
+            <div class="specs-table">
+                <div class="spec-row" *ngFor="let spec of product.specifications | keyvalue">
+                    <span class="spec-label">{{ spec.key }}</span>
+                    <span class="spec-value">{{ spec.value }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</ion-content>
+
+<!-- Bottom Action Bar -->
+<div class="bottom-bar" *ngIf="product">
+    <div class="quantity-picker">
+        <button (click)="decrementQuantity()" [disabled]="quantity <= 1">
+            <ion-icon name="remove-outline"></ion-icon>
+        </button>
+        <span class="qty">{{ quantity }}</span>
+        <button (click)="incrementQuantity()">
+            <ion-icon name="add-outline"></ion-icon>
+        </button>
+    </div>
+
+    <button class="add-to-cart-btn" [class.added]="addedToCart" (click)="addToCart()" [disabled]="!product.inStock">
+        <ion-icon [name]="addedToCart ? 'checkmark-circle' : 'cart-outline'"></ion-icon>
+        <span>{{ addedToCart ? 'Added!' : 'Add to Cart' }}</span>
+        <span class="total">${{ (product.price * quantity) | number:'1.2-2' }}</span>
+    </button>
+</div>

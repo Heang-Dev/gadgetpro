@@ -1,17 +1,131 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 3
-    </ion-title>
+<ion-header class="ion-no-border" mode="ios">
+  <ion-toolbar mode="ios">
+    <ion-title>Notifications</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="markAllAsRead()" [disabled]="unreadCount === 0" color="primary">
+        <ion-icon name="checkmark-done-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button (click)="clearAll()" [disabled]="notifications.length === 0" color="danger">
+        <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 3</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="notifications.length === 0">
+    <div class="illustration-container">
+      <ion-icon name="notifications-outline"></ion-icon>
+      <div class="pulse-ring"></div>
+    </div>
+    <h2>All caught up!</h2>
+    <p>You don't have any new notifications at the moment. We'll let you know when something important happens.</p>
+  </div>
 
-  <app-explore-container name="Tab 3 page"></app-explore-container>
+  <!-- Notifications List Grouped -->
+  <div class="notifications-container" *ngIf="notifications.length > 0">
+
+    <!-- Today Section -->
+    <ng-container *ngIf="sections.Today.length > 0">
+      <ion-list-header mode="ios">
+        <ion-label>Today</ion-label>
+      </ion-list-header>
+
+      <ion-list mode="ios" class="notif-list">
+        <ion-item-sliding *ngFor="let n of sections.Today">
+          <ion-item (click)="markAsRead(n)" lines="none" [class.unread]="!n.read">
+            <div class="notif-wrapper">
+              <div class="icon-box" [ngClass]="n.type">
+                <ion-icon [name]="getIcon(n.type)"></ion-icon>
+              </div>
+              <div class="notif-content">
+                <div class="header-row">
+                  <h4>{{ n.title }}</h4>
+                  <span class="time">{{ n.time }}</span>
+                </div>
+                <p>{{ n.message }}</p>
+              </div>
+              <div class="unread-badge" *ngIf="!n.read"></div>
+            </div>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option (click)="deleteNotification(n)" color="danger">
+              <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      </ion-list>
+    </ng-container>
+
+    <!-- Yesterday Section -->
+    <ng-container *ngIf="sections.Yesterday.length > 0">
+      <ion-list-header mode="ios">
+        <ion-label>Yesterday</ion-label>
+      </ion-list-header>
+
+      <ion-list mode="ios" class="notif-list">
+        <ion-item-sliding *ngFor="let n of sections.Yesterday">
+          <ion-item (click)="markAsRead(n)" lines="none" [class.unread]="!n.read">
+            <div class="notif-wrapper">
+              <div class="icon-box" [ngClass]="n.type">
+                <ion-icon [name]="getIcon(n.type)"></ion-icon>
+              </div>
+              <div class="notif-content">
+                <div class="header-row">
+                  <h4>{{ n.title }}</h4>
+                  <span class="time">{{ n.time }}</span>
+                </div>
+                <p>{{ n.message }}</p>
+              </div>
+              <div class="unread-badge" *ngIf="!n.read"></div>
+            </div>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option (click)="deleteNotification(n)" color="danger">
+              <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      </ion-list>
+    </ng-container>
+
+    <!-- Older Section -->
+    <ng-container *ngIf="sections.Older.length > 0">
+      <ion-list-header mode="ios">
+        <ion-label>Earlier</ion-label>
+      </ion-list-header>
+
+      <ion-list mode="ios" class="notif-list">
+        <ion-item-sliding *ngFor="let n of sections.Older">
+          <ion-item (click)="markAsRead(n)" lines="none" [class.unread]="!n.read">
+            <div class="notif-wrapper">
+              <div class="icon-box" [ngClass]="n.type">
+                <ion-icon [name]="getIcon(n.type)"></ion-icon>
+              </div>
+              <div class="notif-content">
+                <div class="header-row">
+                  <h4>{{ n.title }}</h4>
+                  <span class="time">{{ n.time }}</span>
+                </div>
+                <p>{{ n.message }}</p>
+              </div>
+              <div class="unread-badge" *ngIf="!n.read"></div>
+            </div>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option (click)="deleteNotification(n)" color="danger">
+              <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      </ion-list>
+    </ng-container>
+
+  </div>
+
+  <div class="spacer-bottom"></div>
 </ion-content>
