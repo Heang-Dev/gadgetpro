@@ -1,0 +1,156 @@
+ion-content {
+    --background: #f8fafc;
+}
+
+.section {
+    padding: 20px;
+
+    &:not(:last-of-type) {
+        padding-bottom: 0;
+    }
+}
+
+.section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 16px;
+}
+
+/* FAQ */
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.faq-item {
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+    .faq-question {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px;
+        cursor: pointer;
+
+        span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            flex: 1;
+            padding-right: 12px;
+        }
+
+        .arrow {
+            font-size: 18px;
+            color: #94a3b8;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+
+            &.rotated {
+                transform: rotate(180deg);
+                color: #3b82f6;
+            }
+        }
+    }
+
+    .faq-answer {
+        padding: 0 16px 16px;
+
+        p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+            margin: 0;
+        }
+    }
+
+    &.open {
+        .faq-question span {
+            color: #3b82f6;
+        }
+    }
+}
+
+/* Contact */
+.contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+    .contact-icon {
+        width: 44px;
+        height: 44px;
+        background: #eff6ff;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        ion-icon {
+            font-size: 22px;
+            color: #3b82f6;
+        }
+    }
+
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+
+        .label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .detail {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+    }
+}
+
+/* App Info */
+.app-info {
+    text-align: center;
+    padding-top: 32px;
+
+    .app-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0 0 4px;
+    }
+
+    .app-version {
+        font-size: 13px;
+        color: #94a3b8;
+        margin: 0 0 4px;
+    }
+
+    .app-copy {
+        font-size: 12px;
+        color: #cbd5e1;
+        margin: 0;
+    }
+}
+
+.spacer-bottom {
+    height: 40px;
+}

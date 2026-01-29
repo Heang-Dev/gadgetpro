@@ -1,0 +1,59 @@
+<ion-header class="ion-no-border">
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/tabs/profile" text="" icon="chevron-back-outline"></ion-back-button>
+        </ion-buttons>
+        <ion-title>My Orders</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="orders.length === 0">
+        <div class="empty-icon">
+            <ion-icon name="bag-outline"></ion-icon>
+        </div>
+        <h2>No Orders Yet</h2>
+        <p>When you place orders, they will appear here</p>
+        <button class="shop-btn" (click)="goHome()">Start Shopping</button>
+    </div>
+
+    <!-- Orders List -->
+    <div class="orders-list" *ngIf="orders.length > 0">
+        <div class="order-card" *ngFor="let order of orders">
+            <div class="order-header">
+                <div class="order-id">
+                    <span class="label">Order</span>
+                    <span class="id">{{ order.id }}</span>
+                </div>
+                <div class="status-badge" [style.background]="getStatusColor(order.status) + '15'"
+                    [style.color]="getStatusColor(order.status)">
+                    <ion-icon [name]="getStatusIcon(order.status)"></ion-icon>
+                    <span>{{ order.status | titlecase }}</span>
+                </div>
+            </div>
+
+            <div class="order-items">
+                <div class="item-row" *ngFor="let item of order.items; let i = index">
+                    <img [src]="item.product.image" [alt]="item.product.name" />
+                    <div class="item-info">
+                        <span class="name">{{ item.product.name }}</span>
+                        <span class="qty">Qty: {{ item.quantity }}</span>
+                    </div>
+                    <span class="item-price">${{ (item.product.price * item.quantity) | number:'1.2-2' }}</span>
+                </div>
+            </div>
+
+            <div class="order-footer">
+                <span class="date">{{ formatDate(order.createdAt) }}</span>
+                <div class="total">
+                    <span class="total-label">Total:</span>
+                    <span class="total-value">${{ order.total | number:'1.2-2' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="spacer-bottom"></div>
+</ion-content>

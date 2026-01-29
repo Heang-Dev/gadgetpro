@@ -1,0 +1,54 @@
+<ion-header class="ion-no-border">
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/tabs/profile" text="" icon="chevron-back-outline"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Help & Support</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+    <!-- FAQ Section -->
+    <div class="section">
+        <h3 class="section-title">Frequently Asked Questions</h3>
+
+        <div class="faq-list">
+            <div class="faq-item" *ngFor="let item of faqItems; let i = index" [class.open]="item.open">
+                <div class="faq-question" (click)="toggleFaq(i)">
+                    <span>{{ item.question }}</span>
+                    <ion-icon name="chevron-down-outline" class="arrow" [class.rotated]="item.open"></ion-icon>
+                </div>
+                <div class="faq-answer" *ngIf="item.open">
+                    <p>{{ item.answer }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div class="section">
+        <h3 class="section-title">Contact Us</h3>
+
+        <div class="contact-list">
+            <div class="contact-item" *ngFor="let contact of contactOptions">
+                <div class="contact-icon">
+                    <ion-icon [name]="contact.icon"></ion-icon>
+                </div>
+                <div class="contact-info">
+                    <span class="label">{{ contact.label }}</span>
+                    <span class="detail">{{ contact.detail }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Info -->
+    <div class="section app-info">
+        <p class="app-name">GadgetPro</p>
+        <p class="app-version">Version 0.0.1</p>
+        <p class="app-copy">Built with Ionic + Angular</p>
+    </div>
+
+    <div class="spacer-bottom"></div>
+</ion-content>

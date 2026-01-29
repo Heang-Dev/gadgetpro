@@ -21,4 +21,16 @@ export const routes: Routes = [
     path: 'register',
     loadComponent: () => import('./auth/register/register.page').then((m) => m.RegisterPage),
   },
+  {
+    path: 'orders',
+    loadComponent: () => import('./orders/orders.page').then((m) => m.OrdersPage),
+  },
+  {
+    path: 'addresses',
+    loadComponent: () => import('./addresses/addresses.page').then((m) => m.AddressesPage),
+  },
+  {
+    path: 'support',
+    loadComponent: () => import('./support/support.page').then((m) => m.SupportPage),
+  },
 ];
